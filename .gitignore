@@ -1,0 +1,30 @@
+# ── Secretos ─────────────────────────────
+.env
+.env.*
+!.env.example
+services/traefik/auth/usersFile
+acme.json
+*.pem
+*.key
+*.crt
+
+# ── Python ───────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ── Docker / datos locales ───────────────
+/data/
+/volumes/
+*.log
+
+# ── Editores / SO ────────────────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

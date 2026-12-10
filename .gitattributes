@@ -1,0 +1,5 @@
+# Normaliza finales de línea a LF en el repositorio
+* text=auto eol=lf
+
+# Scripts que se ejecutan dentro de contenedores: siempre LF
+*.sh text eol=lf
