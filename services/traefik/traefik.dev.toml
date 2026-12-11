@@ -1,0 +1,44 @@
+# ==============================================================================
+# 🚦 TRAEFIK · Configuración estática
+# 🌱 Entorno: Desarrollo
+# ==============================================================================
+
+# 🔕 Sin comprobación de versiones ni estadísticas anónimas
+[global]
+  checkNewVersion    = false
+  sendAnonymousUsage = false
+
+# 📝 Logs detallados para depurar el enrutado
+[log]
+  level = "DEBUG"
+
+# 📜 Registro de cada petición recibida
+[accessLog]
+
+# 🚪 Único punto de entrada en dev: HTTP
+[entryPoints.http]
+  address = ":80"
+
+  # 🛡️ Elimina cabeceras alias (X_Forwarded_For, X.Forwarded.For…) que
+  #    los backends Python leerían como si fueran las reales
+  [entryPoints.http.http]
+    aliasHeadersStrategy = "delete"
+
+# 🐳 Autodescubrimiento de contenedores
+[providers.docker]
+  exposedByDefault = false              # solo los que tengan traefik.enable=true
+  network          = "hic-cibus-proxy"  # red por la que Traefik llega a ellos
+  # 🔒 Solo contenedores del proyecto hic-cibus (ignora otros proyectos)
+  constraints      = "Label(`com.docker.compose.project`,`hic-cibus`)"
+
+# 📁 Configuración dinámica (middlewares) desde una carpeta
+[providers.file]
+  directory = "/etc/traefik/dynamic"
+  watch     = true
+
+# 📊 Dashboard (servido por el router 'dashboard', sin modo inseguro)
+[api]
+  dashboard = true
+
+# ❤️ Endpoint de salud usado por el healthcheck
+[ping]

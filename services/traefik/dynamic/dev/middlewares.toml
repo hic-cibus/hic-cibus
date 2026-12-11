@@ -1,0 +1,19 @@
+# ==============================================================================
+# 🧩 CONFIGURACIÓN DE MIDDLEWARES (DINÁMICA)
+# 🌱 Entorno: Desarrollo
+# ==============================================================================
+# Define los filtros y reglas aplicadas a las peticiones HTTP antes
+# de que lleguen a los servicios locales.
+# ==============================================================================
+
+[http.middlewares]
+
+  # 🔐 Autenticación Básica (Basic Auth)
+  # ------------------------------------------------------------------------------
+  # 'auth-basic' es el nombre que usan los routers: auth-basic@file
+  # Credenciales de desarrollo: admin / admin
+  # (solo accesible desde 127.0.0.1; en producción se usa 'usersFile')
+  [http.middlewares.auth-basic.basicAuth]
+    users = [
+      "admin:$2y$05$i.TF5FnezEKUD0/A6Efn0O9RbygbuXxabbZVvaxRDzEK8JZYrlICi"
+    ]

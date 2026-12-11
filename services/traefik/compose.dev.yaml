@@ -1,0 +1,32 @@
+# ==============================================================================
+# 🚦 TRAEFIK v3 - hic-cibus
+# 🌱 Entorno: Desarrollo (solo HTTP, solo accesible desde tu equipo)
+# ==============================================================================
+# 🚀 Uso aislado (desde la raíz del repo):
+#   docker compose -f services/traefik/compose.yaml \
+#                  -f services/traefik/compose.dev.yaml \
+#                  --env-file .env.dev up -d
+# ==============================================================================
+
+services:
+  traefik:
+    # 🔌 Solo en 127.0.0.1: no accesible desde otros equipos de la red
+    ports:
+      - "127.0.0.1:80:80"
+
+    volumes:
+      # ⚙️ Configuración estática de desarrollo
+      - ./traefik.dev.toml:/etc/traefik/traefik.toml:ro
+      # 🧩 Middlewares de desarrollo (auth-basic admin/admin)
+      - ./dynamic/dev:/etc/traefik/dynamic:ro
+
+  # 🧪 Servicio de prueba: devuelve los datos de la petición recibida
+  #    http://whoami.localhost
+  whoami:
+    image: traefik/whoami:v1.11
+    container_name: whoami
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami.rule=Host(`whoami.localhost`)"
+    networks:
+      - proxy

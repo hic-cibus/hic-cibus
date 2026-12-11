@@ -1,0 +1,30 @@
+# ==============================================================================
+# 🌱 hic-cibus · Stack completo · Entorno: Desarrollo
+# ==============================================================================
+# Une el compose común de cada servicio con su override de desarrollo.
+# Cada servicio resuelve sus rutas relativas desde su propia carpeta.
+#
+# 🚀 Uso (desde la raíz del repo):
+#   docker compose -f compose.dev.yaml up -d
+#   docker compose -f compose.dev.yaml logs -f traefik
+#   docker compose -f compose.dev.yaml down
+# ==============================================================================
+
+name: hic-cibus
+
+include:
+  # 🚦 Traefik (router) — siempre el primero: crea la red hic-cibus-proxy
+  - path:
+      - services/traefik/compose.yaml
+      - services/traefik/compose.dev.yaml
+    env_file: .env.dev
+
+  # 🔜 Próximos servicios:
+  # - path:
+  #     - services/postgres/compose.yaml
+  #     - services/postgres/compose.dev.yaml
+  #   env_file: .env.dev
+  # - path:
+  #     - services/api/compose.yaml
+  #     - services/api/compose.dev.yaml
+  #   env_file: .env.dev
