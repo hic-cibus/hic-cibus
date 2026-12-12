@@ -3,8 +3,8 @@
 # 🧱 Configuración común a todos los entornos
 # ==============================================================================
 # Este archivo NO se usa solo. Se combina con el del entorno:
-#   dev:  compose.yaml + compose.dev.yaml
-#   prod: compose.yaml + compose.prod.yaml
+#   dev:  compose.base.yaml + compose.dev.yaml
+#   prod: compose.base.yaml + compose.prod.yaml
 # ==============================================================================
 
 # 🏷️ Nombre del proyecto: Compose etiqueta cada contenedor con

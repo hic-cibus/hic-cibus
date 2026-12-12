@@ -2,10 +2,14 @@
 # 🚦 TRAEFIK v3 - hic-cibus
 # 🌱 Entorno: Desarrollo (solo HTTP, solo accesible desde tu equipo)
 # ==============================================================================
-# 🚀 Uso aislado (desde la raíz del repo):
-#   docker compose -f services/traefik/compose.yaml \
-#                  -f services/traefik/compose.dev.yaml \
-#                  --env-file .env.dev up -d
+# Override de desarrollo: se combina con compose.base.yaml (configuración común).
+#
+# 🚀 Comando de ejecución (desde la raíz del repo):
+#   Stack completo:  docker compose -f compose.dev.yaml up -d
+#   Solo Traefik:    docker compose -f compose.dev.yaml up -d traefik
+#   Aislado:         docker compose -f services/traefik/compose.base.yaml \
+#                                   -f services/traefik/compose.dev.yaml \
+#                                   --env-file .env.dev up -d
 # ==============================================================================
 
 services:

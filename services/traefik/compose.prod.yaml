@@ -2,7 +2,7 @@
 # 🚦 REVERSE PROXY & EDGE ROUTER (TRAEFIK v3) - hic-cibus
 # 🌍 Entorno: Producción (HTTPS con Let's Encrypt)
 # ==============================================================================
-# Override de producción: se combina con compose.yaml (configuración común).
+# Override de producción: se combina con compose.base.yaml (configuración común).
 #
 # 📋 Requisitos previos en el servidor:
 #   - DNS de TRAEFIK_DASHBOARD_DOMAIN apuntando al servidor
@@ -11,8 +11,9 @@
 #   - .env creado a partir de .env.example
 #
 # 🚀 Comando de ejecución (desde la raíz del repo):
-#   Stack completo:  docker compose -f compose.prod.yaml up -d
-#   Solo Traefik:    docker compose -f services/traefik/compose.yaml \
+#   Stack completo:  docker compose up -d
+#   Solo Traefik:    docker compose up -d traefik
+#   Aislado:         docker compose -f services/traefik/compose.base.yaml \
 #                                   -f services/traefik/compose.prod.yaml \
 #                                   --env-file .env up -d
 # ==============================================================================
@@ -28,7 +29,7 @@ services:
 
     # 📁 VOLÚMENES Y MONTAJES (Volumes)
     # ------------------------------------------------------------------------------
-    # (el socket de Docker se monta en compose.yaml)
+    # (el socket de Docker se monta en compose.base.yaml)
     volumes:
       # 🛡️ Certificados públicos y datos persistentes de Let's Encrypt
       - traefik-public-certificates:/certificates
@@ -40,7 +41,7 @@ services:
 
     # 🏷️ ETIQUETAS Y ENRUTAMIENTO (Labels)
     # ------------------------------------------------------------------------------
-    # El router 'dashboard' se define en compose.yaml. Aquí solo cambia lo de prod:
+    # El router 'dashboard' se define en compose.base.yaml. Aquí solo cambia lo de prod:
     #   - HTTPS y certificado: automáticos (entrypoint 'websecure' por defecto)
     #   - HTTP → HTTPS: automático (entrypoint 'web')
     labels:

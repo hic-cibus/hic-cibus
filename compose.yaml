@@ -1,0 +1,50 @@
+# ==============================================================================
+# 🌍 hic-cibus · Stack completo · Entorno: Producción
+# ==============================================================================
+# Archivo por defecto de Docker Compose: en el servidor no hace falta '-f'.
+# (El global de desarrollo es compose.dev.yaml y siempre se usa con '-f'.)
+#
+# Une la base de cada servicio (compose.base.yaml) con su override de
+# producción (compose.prod.yaml). Cada servicio resuelve sus rutas relativas
+# desde su propia carpeta.
+#
+# 🛡️ Protección: carga .env, que solo existe en el servidor. En local (donde
+#    solo hay .env.dev) 'docker compose up' falla sin crear nada.
+#    ⚠️ No copies .env.example como .env en tu equipo.
+#    ⚠️ No crees un compose.override.yaml en la raíz: Docker lo cargaría solo.
+#
+# 🚀 Uso (desde la raíz del repo, en el servidor):
+#   docker compose up -d
+#   docker compose logs -f traefik
+#   docker compose down
+#
+# 🎯 Un solo servicio (añade su nombre al final del comando):
+#   docker compose up -d traefik      # levantar solo Traefik
+#   docker compose stop traefik       # parar solo Traefik
+#   docker compose restart traefik    # reiniciar (aplica cambios del .toml estático)
+#
+# 🧪 Un servicio de forma aislada (sin este archivo; base + override de prod):
+#   docker compose -f services/<servicio>/compose.base.yaml \
+#                  -f services/<servicio>/compose.prod.yaml \
+#                  --env-file .env up -d
+#   Ejemplo: <servicio> = traefik
+# ==============================================================================
+
+name: hic-cibus
+
+include:
+  # 🚦 Traefik (router) — siempre el primero: crea la red hic-cibus-proxy
+  - path:
+      - services/traefik/compose.base.yaml
+      - services/traefik/compose.prod.yaml
+    env_file: .env
+
+  # 🔜 Próximos servicios:
+  # - path:
+  #     - services/postgres/compose.base.yaml
+  #     - services/postgres/compose.prod.yaml
+  #   env_file: .env
+  # - path:
+  #     - services/api/compose.base.yaml
+  #     - services/api/compose.prod.yaml
+  #   env_file: .env
