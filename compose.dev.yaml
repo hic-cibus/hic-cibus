@@ -8,6 +8,17 @@
 #   docker compose -f compose.dev.yaml up -d
 #   docker compose -f compose.dev.yaml logs -f traefik
 #   docker compose -f compose.dev.yaml down
+#
+# 🎯 Un solo servicio (añade su nombre al final del comando):
+#   docker compose -f compose.dev.yaml up -d traefik      # levantar solo Traefik
+#   docker compose -f compose.dev.yaml stop traefik       # parar solo Traefik
+#   docker compose -f compose.dev.yaml restart traefik    # reiniciar (aplica cambios del .toml estático)
+#
+# 🧪 Un servicio de forma aislada (sin este archivo; común + override de dev):
+#   docker compose -f services/<servicio>/compose.yaml \
+#                  -f services/<servicio>/compose.dev.yaml \
+#                  --env-file .env.dev up -d
+#   Ejemplo: <servicio> = traefik
 # ==============================================================================
 
 name: hic-cibus

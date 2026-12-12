@@ -7,6 +7,11 @@
 #   prod: compose.yaml + compose.prod.yaml
 # ==============================================================================
 
+# 🏷️ Nombre del proyecto: Compose etiqueta cada contenedor con
+#    com.docker.compose.project=hic-cibus (lo exige 'constraints' en Traefik).
+#    Necesario también al levantar este servicio de forma aislada.
+name: hic-cibus
+
 services:
   traefik:
     image: traefik:v3.7.17
@@ -28,7 +33,7 @@ services:
       timeout: 5s
       retries: 3
 
-    # 📊 Router del dashboard (cada entorno añade entrypoint, TLS…)
+    # 📊 Router del dashboard (entrypoint y TLS los asigna el .toml de cada entorno)
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.dashboard.rule=Host(`${TRAEFIK_DASHBOARD_DOMAIN}`)"

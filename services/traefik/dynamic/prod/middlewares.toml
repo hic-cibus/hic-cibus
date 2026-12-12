@@ -1,0 +1,31 @@
+# ==============================================================================
+# 🧩 CONFIGURACIÓN DE MIDDLEWARES (DINÁMICA)
+# 🌐 Entorno: Producción
+# ==============================================================================
+# Define los filtros y reglas aplicadas a las peticiones HTTP antes
+# de que lleguen a los servicios (autenticación, cabeceras, etc.).
+# Se recarga en caliente al editar.
+#
+# ℹ️ La redirección a HTTPS ya no es un middleware: la hace el entrypoint
+#    'web' en static/traefik.prod.toml, para todos los servicios a la vez.
+# ==============================================================================
+
+[http.middlewares]
+
+  # 🔐 Autenticación Básica (Basic Auth)
+  # ------------------------------------------------------------------------------
+  # 'auth-basic' es el nombre personalizado que llamarás desde tus contenedores
+  # Usuarios en auth/usersFile (fuera del repo, en bcrypt). Ver auth/README.md
+  [http.middlewares.auth-basic.basicAuth]
+    usersFile = "/etc/traefik/usersFile"
+
+
+  # 🛡️ Cabeceras de Seguridad (Security Headers)
+  # ------------------------------------------------------------------------------
+  # 'security-headers' es el nombre personalizado que llamarás desde tus contenedores
+  [http.middlewares.security-headers.headers]
+    stsSeconds           = 31536000   # HSTS: el navegador usa solo HTTPS (1 año)
+    stsIncludeSubdomains = true       # ...también en los subdominios
+    frameDeny            = true       # Impide cargar la web dentro de iframes
+    contentTypeNosniff   = true       # El navegador respeta el Content-Type
+    referrerPolicy       = "strict-origin-when-cross-origin"

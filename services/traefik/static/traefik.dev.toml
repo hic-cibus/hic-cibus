@@ -16,12 +16,12 @@
 [accessLog]
 
 # 🚪 Único punto de entrada en dev: HTTP
-[entryPoints.http]
+[entryPoints.web]
   address = ":80"
 
   # 🛡️ Elimina cabeceras alias (X_Forwarded_For, X.Forwarded.For…) que
   #    los backends Python leerían como si fueran las reales
-  [entryPoints.http.http]
+  [entryPoints.web.http]
     aliasHeadersStrategy = "delete"
 
 # 🐳 Autodescubrimiento de contenedores

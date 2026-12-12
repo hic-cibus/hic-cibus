@@ -16,7 +16,7 @@ services:
 
     volumes:
       # ⚙️ Configuración estática de desarrollo
-      - ./traefik.dev.toml:/etc/traefik/traefik.toml:ro
+      - ./static/traefik.dev.toml:/etc/traefik/traefik.toml:ro
       # 🧩 Middlewares de desarrollo (auth-basic admin/admin)
       - ./dynamic/dev:/etc/traefik/dynamic:ro
 
