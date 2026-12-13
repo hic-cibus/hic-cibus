@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-12
+## [0.1.0] - 2026-12-13
 ### Added
 - Traefik v3 como router: modo desarrollo (HTTP solo en local) y
   producción (HTTPS con Let's Encrypt, cabeceras de seguridad, TLS 1.2+).
