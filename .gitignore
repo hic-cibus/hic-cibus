@@ -6,6 +6,8 @@ acme.json
 *.pem
 *.key
 *.crt
+sync.conf
+.sync-backups/
 
 # ── Python ───────────────────────────────
 __pycache__/
