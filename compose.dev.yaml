@@ -1,0 +1,47 @@
+# ==============================================================================
+# 🌱 hic-cibus · Stack completo · Entorno: Desarrollo
+# ==============================================================================
+# Siempre con '-f compose.dev.yaml'. (El global de producción es compose.yaml,
+# el archivo por defecto de Docker Compose: 'docker compose' sin '-f'.)
+#
+# Une la base de cada servicio (compose.base.yaml) con su override de
+# desarrollo (compose.dev.yaml). Cada servicio resuelve sus rutas relativas
+# desde su propia carpeta.
+#
+# 🛡️ Carga .env.dev, que solo existe en tu equipo: en el servidor falla.
+#
+# 🚀 Uso (desde la raíz del repo):
+#   docker compose -f compose.dev.yaml up -d
+#   docker compose -f compose.dev.yaml logs -f traefik
+#   docker compose -f compose.dev.yaml down
+#
+# 🎯 Un solo servicio (añade su nombre al final del comando):
+#   docker compose -f compose.dev.yaml up -d traefik      # levantar solo Traefik
+#   docker compose -f compose.dev.yaml stop traefik       # parar solo Traefik
+#   docker compose -f compose.dev.yaml restart traefik    # reiniciar (aplica cambios del .toml estático)
+#
+# 🧪 Un servicio de forma aislada (sin este archivo; base + override de dev):
+#   docker compose -f services/<servicio>/compose.base.yaml \
+#                  -f services/<servicio>/compose.dev.yaml \
+#                  --env-file .env.dev up -d
+#   Ejemplo: <servicio> = traefik
+# ==============================================================================
+
+name: hic-cibus
+
+include:
+  # 🚦 Traefik (router) — siempre el primero: crea la red hic-cibus-proxy
+  - path:
+      - services/traefik/compose.base.yaml
+      - services/traefik/compose.dev.yaml
+    env_file: .env.dev
+
+  # 🔜 Próximos servicios:
+  # - path:
+  #     - services/postgres/compose.base.yaml
+  #     - services/postgres/compose.dev.yaml
+  #   env_file: .env.dev
+  # - path:
+  #     - services/api/compose.base.yaml
+  #     - services/api/compose.dev.yaml
+  #   env_file: .env.dev

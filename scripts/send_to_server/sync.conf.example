@@ -1,0 +1,43 @@
+# ==============================================================================
+# ⚙️ sync.conf · Configuración de sync_configs.sh (hic-cibus)
+# ==============================================================================
+# 📋 Cómo usarlo:
+#   1. Copia en tu carpeta de credenciales (fuera del repo):
+#        sync_configs.sh, este archivo renombrado a sync.conf y los archivos de FILE
+#   2. Sustituye los <marcadores> de abajo (el script se niega a ejecutarse con ellos)
+#   3. ./sync_configs.sh            → envía los archivos
+#      ./sync_configs.sh --restart  → envía y aplica los cambios en el servidor
+#
+# 📝 Formato: una línea CLAVE="valor" por variable. El archivo solo se LEE,
+#    nunca se ejecuta: cualquier otra cosa se ignora con un aviso.
+# ==============================================================================
+
+# 🔌 Servidor: usuario@host (dominio o IP).
+#    Compruébalo antes con: ssh <usuario>@<dominio-o-ip-del-servidor> 'echo OK'
+REMOTE_SERVER="<usuario>@<dominio-o-ip-del-servidor>"
+
+# 🔧 Opcionales: descomenta solo si los necesitas.
+#    REMOTE_PORT → si SSH no escucha en el 22
+#    SSH_KEY     → si tu clave no es la de por defecto (admite ~/)
+# REMOTE_PORT="22"
+# SSH_KEY="~/.ssh/id_ed25519"
+#
+#    El script reutiliza una sola conexión: la passphrase se pide una vez.
+#    (Alternativa: un alias en ~/.ssh/config y REMOTE_SERVER="<alias>"; ver README.md)
+
+# 📁 Carpeta del repo en el servidor (donde está compose.yaml). Ruta absoluta.
+REMOTE_PROJECT_DIR="/home/<usuario>/hic-cibus"
+
+# 📦 Archivos a enviar: una línea FILE por archivo, en el orden de envío.
+#      FILE="<ruta local> -> <destino en el servidor>"
+#    - Ruta local:  relativa a la carpeta de este sync.conf (o absoluta).
+#    - Destino:     ruta del ARCHIVO, relativa a REMOTE_PROJECT_DIR (sin '..').
+#                   Solo letras, números y . _ - / (sin espacios ni símbolos).
+#                   Permite renombrar: FILE=".env.prod -> .env"
+#    - Si local y destino coinciden, basta con FILE=".env"
+#    Cada archivo llega con permisos 600 y se crea su carpeta si no existe.
+#    💾 Antes de sobrescribir, se guarda una copia en
+#       REMOTE_PROJECT_DIR/.sync-backups/<fecha>/ (se conservan las 5 últimas).
+FILE=".env -> .env"
+FILE="usersFile -> services/traefik/auth/usersFile"
+# FILE="<nuevo-archivo> -> services/<servicio>/<nuevo-archivo>"

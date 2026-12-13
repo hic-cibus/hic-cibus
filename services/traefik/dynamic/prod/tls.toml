@@ -1,0 +1,14 @@
+# ==============================================================================
+# 🔒 CONFIGURACIÓN TLS (DINÁMICA)
+# 🌐 Entorno: Producción
+# ==============================================================================
+# Opciones aplicadas por defecto a todas las conexiones HTTPS.
+# ==============================================================================
+
+[tls.options]
+
+  # 🔐 Opciones por defecto (Default)
+  # ------------------------------------------------------------------------------
+  [tls.options.default]
+    minVersion = "VersionTLS12"   # Rechaza TLS 1.0 y 1.1 (inseguros)
+    sniStrict  = true             # Rechaza conexiones sin un dominio conocido (p. ej. por IP)

@@ -1,0 +1,113 @@
+# ==============================================================================
+# 🚦 CONFIGURACIÓN GLOBAL DE TRAEFIK (ESTÁTICA)
+# 🌐 Entorno: Producción
+# ==============================================================================
+# Contiene configuraciones para:
+#   - Ajustes globales y logs
+#   - Puntos de entrada (HTTP → HTTPS, HTTPS)
+#   - Proveedores (Docker, Archivos)
+#   - Resolutores de certificados (Let's Encrypt TLS)
+#   - Panel de control (API / Dashboard) y salud (Ping)
+# ==============================================================================
+
+
+# 🔕 AJUSTES GLOBALES (Global)
+# ------------------------------------------------------------------------------
+[global]
+  checkNewVersion    = false   # No consulta nuevas versiones
+  sendAnonymousUsage = false   # No envía estadísticas anónimas
+
+
+# 📝 REGISTROS (Logs)
+# ------------------------------------------------------------------------------
+[log]
+  level = "INFO"               # Solo eventos relevantes
+
+[accessLog]                    # Registro de cada petición recibida
+
+
+# 🚪 PUNTOS DE ENTRADA (EntryPoints)
+# ------------------------------------------------------------------------------
+[entryPoints]
+
+  # 🌐 Tráfico HTTP: solo redirige todo a HTTPS
+  [entryPoints.web]
+    address = ":80"
+
+    [entryPoints.web.http]
+      # 🛡️ Elimina cabeceras alias (X_Forwarded_For…) que los backends
+      #    Python leerían como si fueran las reales
+      aliasHeadersStrategy = "delete"
+
+      # ↪️ Redirección obligatoria a HTTPS
+      [entryPoints.web.http.redirections.entryPoint]
+        to        = "websecure"   # nombre del entrypoint de destino
+        scheme    = "https"       # protocolo de la nueva URL (https://)
+        permanent = true
+
+  # 🔒 Tráfico HTTPS: entrypoint por defecto
+  #    Los routers sin 'entrypoints' se asignan aquí y reciben TLS con
+  #    Let's Encrypt automáticamente: cada servicio solo necesita su 'rule'
+  [entryPoints.websecure]
+    address   = ":443"
+    asDefault = true
+
+    [entryPoints.websecure.http]
+      aliasHeadersStrategy = "delete"
+
+      [entryPoints.websecure.http.tls]
+        certResolver = "letsencrypt"
+
+  # ❤️ Entrypoint interno del ping (puerto 8080, no publicado)
+  #    Declararlo evita el aviso de aliasHeadersStrategy al arrancar
+  [entryPoints.traefik]
+    address = ":8080"
+
+    [entryPoints.traefik.http]
+      aliasHeadersStrategy = "delete"
+
+
+# 🔌 PROVEEDORES (Providers)
+# ------------------------------------------------------------------------------
+[providers]
+
+  # 🐳 Proveedor Docker
+  [providers.docker]
+    exposedByDefault = false              # Solo contenedores con traefik.enable=true
+    network          = "hic-cibus-proxy"  # Red por la que Traefik llega a ellos
+    # 🔒 Solo contenedores del proyecto hic-cibus (ignora otros proyectos)
+    constraints      = "Label(`com.docker.compose.project`,`hic-cibus`)"
+
+  # 📁 Proveedor de Archivos (Middlewares y opciones TLS)
+  [providers.file]
+    directory = "/etc/traefik/dynamic"    # Carpeta: detecta bien los cambios
+    watch     = true
+
+
+# 🛡️ CERTIFICADOS SSL/TLS (Certificates Resolvers)
+# ------------------------------------------------------------------------------
+[certificatesResolvers]
+
+  [certificatesResolvers.letsencrypt.acme]
+    storage = "/certificates/acme.json"     # Ruta para almacenar certificados
+
+    # 🧪 Primera prueba: descomenta el servidor de staging (certificados no
+    #    válidos, sin límites). Después coméntalo y borra el volumen de
+    #    certificados para obtener los reales.
+    # caServer = "https://acme-staging-v02.api.letsencrypt.org/directory"
+
+    # 📄 Configuración para el desafío TLS (ALPN), validado por el puerto 443
+    [certificatesResolvers.letsencrypt.acme.tlsChallenge]
+
+
+# 📊 PANEL DE CONTROL (API)
+# ------------------------------------------------------------------------------
+[api]
+  dashboard = true       # Habilita el panel de control gráfico
+  insecure  = false      # Deshabilita el acceso sin enrutador seguro
+
+
+# ❤️ SALUD (Ping)
+# ------------------------------------------------------------------------------
+# Usado por el healthcheck del compose (puerto 8080 interno, no publicado)
+[ping]

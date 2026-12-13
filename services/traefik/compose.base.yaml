@@ -1,0 +1,49 @@
+# ==============================================================================
+# 🚦 TRAEFIK v3 - hic-cibus
+# 🧱 Configuración común a todos los entornos
+# ==============================================================================
+# Este archivo NO se usa solo. Se combina con el del entorno:
+#   dev:  compose.base.yaml + compose.dev.yaml
+#   prod: compose.base.yaml + compose.prod.yaml
+# ==============================================================================
+
+# 🏷️ Nombre del proyecto: Compose etiqueta cada contenedor con
+#    com.docker.compose.project=hic-cibus (lo exige 'constraints' en Traefik).
+#    Necesario también al levantar este servicio de forma aislada.
+name: hic-cibus
+
+services:
+  traefik:
+    image: traefik:v3.7.17
+    container_name: traefik
+    restart: unless-stopped
+
+    # 🛡️ Impide que procesos del contenedor ganen privilegios extra
+    security_opt:
+      - no-new-privileges:true
+
+    # 🐳 Socket de Docker para descubrir contenedores automáticamente
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+    # ❤️ Docker comprueba que Traefik responde (requiere [ping] en el .toml)
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+    # 📊 Router del dashboard (entrypoint y TLS los asigna el .toml de cada entorno)
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`${TRAEFIK_DASHBOARD_DOMAIN}`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.middlewares=auth-basic@file"
+
+    networks:
+      - proxy
+
+# 🕸️ Red compartida con los servicios expuestos (la crea Traefik)
+networks:
+  proxy:
+    name: hic-cibus-proxy
