@@ -25,6 +25,12 @@
   [entryPoints.web.http]
     aliasHeadersStrategy = "delete"
 
+# 🐘 PostgreSQL (TCP): solo en dev, para clientes del equipo (psql, DBeaver…)
+#    El router TCP de postgres debe indicar 'entrypoints=postgres'
+#    (sin eso se asignaría a 'web', el entrypoint por defecto)
+[entryPoints.postgres]
+  address = ":5432"
+
 # ❤️ Entrypoint interno del ping (puerto 8080, no publicado)
 #    Declararlo evita el aviso de aliasHeadersStrategy al arrancar
 [entryPoints.traefik]
