@@ -1,8 +1,10 @@
-# Changelog
-
-Todos los cambios importantes de este proyecto se documentan aquí.
-
-Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
-y versionado con [SemVer](https://semver.org/lang/es/).
-
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-12
+### Added
+- Traefik v3 como router: modo desarrollo (HTTP solo en local) y
+  producción (HTTPS con Let's Encrypt, cabeceras de seguridad, TLS 1.2+).
+- Estructura de compose: global por entorno (`compose.yaml` prod,
+  `compose.dev.yaml` dev) y base + override por servicio.
+- Guías rápidas de Docker y PostgreSQL en `docs/`.
+- Script `sync_configs.sh` para enviar los secretos al servidor por SSH.
