@@ -58,6 +58,14 @@
       [entryPoints.websecure.http.tls]
         certResolver = "letsencrypt"
 
+  # ❤️ Entrypoint interno del ping (puerto 8080, no publicado)
+  #    Declararlo evita el aviso de aliasHeadersStrategy al arrancar
+  [entryPoints.traefik]
+    address = ":8080"
+
+    [entryPoints.traefik.http]
+      aliasHeadersStrategy = "delete"
+
 
 # 🔌 PROVEEDORES (Providers)
 # ------------------------------------------------------------------------------
