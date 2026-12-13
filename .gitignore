@@ -2,11 +2,12 @@
 .env
 .env.*
 !.env.example
-services/traefik/auth/usersFile
 acme.json
 *.pem
 *.key
 *.crt
+sync.conf
+.sync-backups/
 
 # ── Python ───────────────────────────────
 __pycache__/

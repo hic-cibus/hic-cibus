@@ -1,0 +1,55 @@
+# ==============================================================================
+# 🚦 REVERSE PROXY & EDGE ROUTER (TRAEFIK v3) - hic-cibus
+# 🌍 Entorno: Producción (HTTPS con Let's Encrypt)
+# ==============================================================================
+# Override de producción: se combina con compose.base.yaml (configuración común).
+#
+# 📋 Requisitos previos en el servidor:
+#   - DNS de TRAEFIK_DASHBOARD_DOMAIN apuntando al servidor
+#   - Puertos 80 y 443 abiertos en el firewall
+#   - auth/usersFile creado con bcrypt (ver auth/README.md)
+#   - .env creado a partir de .env.example
+#
+# 🚀 Comando de ejecución (desde la raíz del repo):
+#   Stack completo:  docker compose up -d
+#   Solo Traefik:    docker compose up -d traefik
+#   Aislado:         docker compose -f services/traefik/compose.base.yaml \
+#                                   -f services/traefik/compose.prod.yaml \
+#                                   --env-file .env up -d
+# ==============================================================================
+
+services:
+  traefik:
+
+    # 🔌 PUERTOS (Ports)
+    # ------------------------------------------------------------------------------
+    ports:
+      - "80:80"    # 🌐 Tráfico HTTP (solo redirige a HTTPS)
+      - "443:443"  # 🔒 Tráfico HTTPS
+
+    # 📁 VOLÚMENES Y MONTAJES (Volumes)
+    # ------------------------------------------------------------------------------
+    # (el socket de Docker se monta en compose.base.yaml)
+    volumes:
+      # 🛡️ Certificados públicos y datos persistentes de Let's Encrypt
+      - traefik-public-certificates:/certificates
+      # ⚙️ Archivos de configuración estática y dinámica
+      - ./static/traefik.prod.toml:/etc/traefik/traefik.toml:ro
+      - ./dynamic/prod:/etc/traefik/dynamic:ro
+      # 🔐 Usuarios del dashboard (fuera del repo)
+      - ./auth/usersFile:/etc/traefik/usersFile:ro
+
+    # 🏷️ ETIQUETAS Y ENRUTAMIENTO (Labels)
+    # ------------------------------------------------------------------------------
+    # El router 'dashboard' se define en compose.base.yaml. Aquí solo cambia lo de prod:
+    #   - HTTPS y certificado: automáticos (entrypoint 'websecure' por defecto)
+    #   - HTTP → HTTPS: automático (entrypoint 'web')
+    labels:
+      - "traefik.http.routers.dashboard.middlewares=auth-basic@file,security-headers@file"
+
+
+# 📦 VOLÚMENES GLOBALES
+# ==============================================================================
+volumes:
+  traefik-public-certificates:
+    name: hic-cibus-traefik-certificates
