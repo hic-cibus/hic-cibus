@@ -1,0 +1,21 @@
+# ==============================================================================
+# 🐘 POSTGRESQL 18 - hic-cibus
+# 🌍 Entorno: Producción (solo red interna, sin acceso desde fuera)
+# ==============================================================================
+# Override de producción: se combina con compose.base.yaml (configuración común).
+# No añade nada a propósito: sin etiquetas de Traefik, sin red del proxy y sin
+# puertos. Solo la API (red hic-cibus-backend) llega a la base de datos.
+#
+# 🔌 Conexión en el servidor:
+#   docker compose exec postgres psql -U <usuario> -d <base>
+#
+# 🚀 Comando de ejecución (desde la raíz del repo):
+#   Stack completo:  docker compose up -d
+#   Solo PostgreSQL: docker compose up -d postgres
+#   Aislado:         docker compose -f services/postgres/compose.base.yaml \
+#                                   -f services/postgres/compose.prod.yaml \
+#                                   --env-file .env up -d
+# ==============================================================================
+
+services:
+  postgres: {}

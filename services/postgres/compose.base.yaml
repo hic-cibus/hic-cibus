@@ -1,0 +1,70 @@
+# ==============================================================================
+# 🐘 POSTGRESQL 18 - hic-cibus
+# 🧱 Configuración común a todos los entornos
+# ==============================================================================
+# Este archivo NO se usa solo. Se combina con el del entorno:
+#   dev:  compose.base.yaml + compose.dev.yaml
+#   prod: compose.base.yaml + compose.prod.yaml
+#
+# 📋 Variables necesarias (.env.dev / .env):
+#   POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB
+#   ⚠️ Solo se aplican al crear el volumen por primera vez. Cambiarlas después
+#      no modifica el usuario ni la contraseña de una base ya inicializada.
+# ==============================================================================
+
+name: hic-cibus
+
+services:
+  postgres:
+    image: postgres:18.7
+    container_name: postgres
+    restart: unless-stopped
+
+    # 🛡️ Impide que procesos del contenedor ganen privilegios extra
+    security_opt:
+      - no-new-privileges:true
+
+    # 🧠 Memoria compartida para consultas en paralelo (Docker da 64 MB)
+    shm_size: 128mb
+
+    # ⚙️ CONFIGURACIÓN (Environment)
+    # ------------------------------------------------------------------------------
+    # Solo las variables que necesita (no todo el .env). ':?' detiene el
+    # compose con un mensaje si falta alguna.
+    environment:
+      TZ: America/Bogota
+      POSTGRES_USER: ${POSTGRES_USER:?Falta POSTGRES_USER en el .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Falta POSTGRES_DB en el .env}
+
+    # 📁 VOLÚMENES (Volumes)
+    # ------------------------------------------------------------------------------
+    volumes:
+      # 🐘 Datos persistentes (PostgreSQL 18+ se monta en /var/lib/postgresql)
+      - postgres-data:/var/lib/postgresql
+      # 📝 Scripts de inicio (.sql, .sh): solo se ejecutan con el volumen vacío
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+
+    # ❤️ Docker comprueba que acepta conexiones (la API puede esperar a 'healthy')
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    # 🌐 Red interna: solo los servicios que la necesitan (la API)
+    networks:
+      - backend
+
+# 📦 VOLÚMENES GLOBALES
+# ==============================================================================
+volumes:
+  postgres-data:
+    name: hic-cibus-postgres-data
+
+# 🕸️ Red interna de datos: sin salida a internet (internal) ni puertos publicados
+networks:
+  backend:
+    name: hic-cibus-backend
+    internal: true
