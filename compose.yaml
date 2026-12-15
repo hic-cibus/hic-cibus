@@ -39,11 +39,13 @@ include:
       - services/traefik/compose.prod.yaml
     env_file: .env
 
+  # 🐘 PostgreSQL — crea la red interna hic-cibus-backend
+  - path:
+      - services/postgres/compose.base.yaml
+      - services/postgres/compose.prod.yaml
+    env_file: .env
+
   # 🔜 Próximos servicios:
-  # - path:
-  #     - services/postgres/compose.base.yaml
-  #     - services/postgres/compose.prod.yaml
-  #   env_file: .env
   # - path:
   #     - services/api/compose.base.yaml
   #     - services/api/compose.prod.yaml

@@ -1,0 +1,40 @@
+# ==============================================================================
+# 🐘 POSTGRESQL 18 - hic-cibus
+# 🌱 Entorno: Desarrollo (accesible desde tu equipo vía Traefik)
+# ==============================================================================
+# Override de desarrollo: se combina con compose.base.yaml (configuración común).
+#
+# 🔌 Conexión desde tu equipo (Traefik publica 127.0.0.1:5432):
+#   psql -h 127.0.0.1 -p 5432 -U <usuario> -d <base>
+#
+# 🚀 Comando de ejecución (desde la raíz del repo):
+#   Stack completo:  docker compose -f compose.dev.yaml up -d
+#   Solo PostgreSQL: docker compose -f compose.dev.yaml up -d postgres
+#   Aislado:         docker compose -f services/postgres/compose.base.yaml \
+#                                   -f services/postgres/compose.dev.yaml \
+#                                   --env-file .env.dev up -d
+#   (aislado: sin Traefik no hay acceso desde el equipo, solo 'docker exec')
+# ==============================================================================
+
+services:
+  postgres:
+
+    # 🏷️ ETIQUETAS Y ENRUTAMIENTO (Router TCP de Traefik)
+    # ------------------------------------------------------------------------------
+    labels:
+      - "traefik.enable=true"
+      # 'entrypoints=postgres' es obligatorio: sin él iría a 'web' (por defecto)
+      - "traefik.tcp.routers.postgres.entrypoints=postgres"
+      - "traefik.tcp.routers.postgres.rule=HostSNI(`*`)"      # TCP sin TLS
+      - "traefik.tcp.routers.postgres.service=postgres"
+      - "traefik.tcp.services.postgres.loadbalancer.server.port=5432"
+
+    # 🌐 En dev también en la red del proxy, para que Traefik llegue a él
+    networks:
+      - backend
+      - proxy
+
+# 🕸️ Red del proxy (la crea Traefik; misma definición que en su compose)
+networks:
+  proxy:
+    name: hic-cibus-proxy
