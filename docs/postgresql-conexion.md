@@ -72,8 +72,15 @@ docker run --rm -it --network hic-cibus-backend postgres:18-alpine \
 
 ### C. Desde tu equipo (solo desarrollo)
 
-Necesita que el compose de dev publique el puerto **solo en localhost**
-(`"127.0.0.1:5432:5432"`). En producción no se publica.
+Entra por **Traefik**: en dev publica `127.0.0.1:5432` (solo localhost) y un
+router TCP lo reenvía a postgres. En producción no se publica.
+
+```
+psql (tu equipo) → 127.0.0.1:5432 → Traefik [entrypoint postgres] → postgres:5432
+```
+
+Requisitos: Traefik levantado, y postgres en la red `hic-cibus-proxy` con sus
+etiquetas `traefik.tcp.*` (en su `compose.dev.yaml`).
 
 ```bash
 psql -h 127.0.0.1 -p 5432 -U <usuario> -d <base>                    # pide la contraseña
@@ -83,6 +90,9 @@ psql "postgresql://<usuario>@127.0.0.1:5432/<base>"                 # misma cone
 > 💡 Para no escribir la contraseña cada vez, usa `~/.pgpass` (`chmod 600`):
 > `127.0.0.1:5432:<base>:<usuario>:<contraseña>`
 > Instalar el cliente: Fedora `sudo dnf install postgresql` · Debian/Ubuntu `sudo apt install postgresql-client`.
+>
+> Si **A** funciona pero **C** no: `dc ps traefik` (¿healthy?) y
+> `dc logs traefik | grep -i postgres` (¿existe el router TCP?).
 
 ---
 

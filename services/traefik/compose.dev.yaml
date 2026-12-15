@@ -17,6 +17,7 @@ services:
     # 🔌 Solo en 127.0.0.1: no accesible desde otros equipos de la red
     ports:
       - "127.0.0.1:80:80"
+      - "127.0.0.1:5432:5432"   # 🐘 PostgreSQL vía Traefik (router TCP)
 
     volumes:
       # ⚙️ Configuración estática de desarrollo
