@@ -1,0 +1,34 @@
+# ==============================================================================
+# ⚙️ CORE (API FastAPI) - hic-cibus
+# 🌍 Entorno: Producción (HTTPS vía Traefik)
+# ==============================================================================
+# Override de producción: se combina con compose.base.yaml (configuración común).
+#
+# 📋 Requisitos previos en el servidor:
+#   - DNS de CORE_DOMAIN apuntando al servidor
+#   - Variables CORE_* y POSTGRES_* en el .env
+#
+# 🚀 Comando de ejecución (desde la raíz del repo):
+#   Stack completo:  docker compose up -d --build
+#   Solo core:       docker compose up -d --build core
+#   (--build reconstruye la imagen con el código de la rama actual)
+# ==============================================================================
+
+services:
+  core:
+    build:
+      target: prod
+    image: hic-cibus/core:latest
+
+    environment:
+      ENV: production
+
+    # 🔒 Sistema de archivos de solo lectura (el código no puede modificarse);
+    #    /tmp en memoria para lo que la app necesite escribir temporalmente
+    read_only: true
+    tmpfs:
+      - /tmp
+
+    # 🛡️ HTTPS automático (websecure por defecto) + cabeceras de seguridad
+    labels:
+      - "traefik.http.routers.core.middlewares=security-headers@file"
