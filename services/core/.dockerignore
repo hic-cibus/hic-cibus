@@ -1,0 +1,14 @@
+# 🐳 Lo que NO entra al contexto de construcción de la imagen
+.venv/
+.agents/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env*
+docs/
+compose*.yaml
+Dockerfile*
+.dockerignore
+.gitignore

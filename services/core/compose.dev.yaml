@@ -1,0 +1,27 @@
+# ==============================================================================
+# ⚙️ CORE (API FastAPI) - hic-cibus
+# 🌱 Entorno: Desarrollo (recarga automática al guardar)
+# ==============================================================================
+# Override de desarrollo: se combina con compose.base.yaml (configuración común).
+#
+# 🌐 Acceso: http://<CORE_DOMAIN>   ·   documentación: http://<CORE_DOMAIN>/docs
+#
+# 🚀 Comando de ejecución (desde la raíz del repo):
+#   Stack completo:  docker compose -f compose.dev.yaml up -d --build
+#   Solo core:       docker compose -f compose.dev.yaml up -d --build core
+#   Logs en vivo:    docker compose -f compose.dev.yaml logs -f core
+#   (--build solo hace falta la primera vez o si cambia requirements.txt)
+# ==============================================================================
+
+services:
+  core:
+    build:
+      target: dev
+    image: hic-cibus/core:dev
+
+    environment:
+      ENV: development        # activa los logs SQL (db_echo)
+
+    # 📁 Código montado desde el equipo: 'fastapi dev' recarga al guardar
+    volumes:
+      - ./:/app
