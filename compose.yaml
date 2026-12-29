@@ -45,8 +45,8 @@ include:
       - services/postgres/compose.prod.yaml
     env_file: .env
 
-  # 🔜 Próximos servicios:
-  # - path:
-  #     - services/api/compose.base.yaml
-  #     - services/api/compose.prod.yaml
-  #   env_file: .env
+  # ⚙️ Core (API FastAPI) — depende de postgres
+  - path:
+      - services/core/compose.base.yaml
+      - services/core/compose.prod.yaml
+    env_file: .env

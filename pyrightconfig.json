@@ -1,0 +1,7 @@
+{
+    "venvPath": "services/core",
+    "venv": ".venv",
+    "executionEnvironments": [
+      { "root": "services/core", "pythonVersion": "3.14" }
+    ]
+}
