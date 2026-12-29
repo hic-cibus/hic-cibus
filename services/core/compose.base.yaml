@@ -33,6 +33,7 @@ services:
     # con un mensaje si falta alguna; ':-' da un valor por defecto.
     environment:
       TZ: America/Bogota
+      APP_VERSION: ${CORE_VERSION:-dev}       # versión mostrada en /docs
 
       # 🗄️ Base de datos (servicio 'postgres' en la red hic-cibus-backend)
       AUTH_DB_HOST: postgres
@@ -44,7 +45,6 @@ services:
       # 🔐 Tokens JWT
       SECRET_KEY: ${CORE_SECRET_KEY:?Falta CORE_SECRET_KEY en el .env}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${CORE_ACCESS_TOKEN_EXPIRE_MINUTES:-30}
-      ACCESS_TOKEN_EXPIRE_DAYS: ${CORE_ACCESS_TOKEN_EXPIRE_DAYS:-7}
 
       # 👤 Administrador inicial (seed: solo se crea si no existe)
       CRUD_USER_USERNAME: ${CORE_ADMIN_USERNAME:?Falta CORE_ADMIN_USERNAME en el .env}
@@ -57,9 +57,10 @@ services:
       postgres:
         condition: service_healthy
 
-    # ❤️ Docker comprueba que la API responde (sin curl: Python de la imagen)
+    # ❤️ Docker comprueba que la API responde (sin curl: Python de la imagen).
+    #    /health: JSON mínimo, fuera de /docs y sin líneas en el log si va bien
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 30s
       timeout: 5s
       retries: 3

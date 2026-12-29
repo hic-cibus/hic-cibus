@@ -19,10 +19,13 @@ from rich.panel import Panel
 from rich.text import Text
 
 # 🏗️ Módulos internos de la aplicación
+from app.core.config import settings
 from app.utils.validators import is_list_of_tuples_with_n_elements
 
-# Forzar salida con colores incluso sin TTY interactivo (ej. Docker)
-console = Console(force_terminal=True)
+# 🎨 Colores solo en desarrollo: 'docker compose logs' los muestra bien.
+#    En producción, texto plano: sin secuencias ANSI ([1;32m…) en los logs.
+_is_dev = settings.ENV == "development"
+console = Console(force_terminal=_is_dev, no_color=not _is_dev)
 
 
 # ────────────────────────────────────────────────

@@ -36,8 +36,3 @@ DATABASES: dict[DatabaseKey, DatabaseManager] = {
         echo=settings.db_echo,
     ),
 }
-
-async def close_databases() -> None:
-    """Cierra ordenadamente los pools de todas las bases de datos registradas."""
-    for db in DATABASES.values():
-        await db.close()

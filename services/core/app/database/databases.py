@@ -15,13 +15,11 @@ from typing import Annotated
 
 # 🧩 Librerías de terceros
 from fastapi import Depends
-from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy import MetaData, inspect
 from sqlalchemy.engine import Connection
+from sqlalchemy.ext.asyncio import AsyncSession
 
-# ⚙️ Configuración y utilidades internas
-from app.core.config import settings
-from app.core.security import get_password_hash
+# ⚙️ Utilidades internas
 from app.database.crud import CRUDManager
 from app.utils.console import print_panel
 
@@ -142,32 +140,29 @@ UserCrudDep = Annotated[CRUDManager, Depends(get_user_crud)]
 # ───────────────────────────────────────────────────
 async def seed_crud_users_db() -> None:
     """
-    Ejecuta en orden la carga inicial de `crud_users` v1:
+    Ejecuta en orden la carga inicial de `crud_users` v1, en UNA transacción:
     1) Catálogo de permisos.
     2) Rol administrador, asignación de permisos y usuario por defecto.
+
+    Si algo falla, se deshace todo (rollback) y no quedan datos a medias.
+    Los paneles se imprimen después del commit: solo muestran lo que se guardó.
     """
     user_db = DATABASES[DatabaseKey.CRUD_USERS_V1]
     db_name = user_db.engine.url.database or DatabaseKey.CRUD_USERS_V1.value
 
-    async with user_db.session() as session:
-        crud_manager = CRUDManager(session)
+    async with user_db.session() as session, session.begin():
+        created_permissions = await crud_users_v1.seed_default_permissions(session)
+        created_admin = await crud_users_v1.seed_admin_user(session)
 
-        # 1. Primero los permisos
-        created_permissions = await crud_users_v1.seed_default_permissions(
-            crud_manager
+    if created_permissions:
+        print_panel(
+            title=f"Permisos inicializados en {db_name}",
+            messages=created_permissions,
+            style="check arrow",
         )
-        if created_permissions:
-            print_panel(
-                title=f"Permisos inicializados en {db_name}",
-                messages=created_permissions,
-                style="check arrow",
-            )
-
-        # 2. Después el rol, sus enlaces y el usuario administrador
-        created_admin = await crud_users_v1.seed_admin_user(crud_manager)
-        if created_admin:
-            print_panel(
-                title=f"Administrador inicializado en {db_name}",
-                messages=created_admin,
-                style="check arrow",
-            )
+    if created_admin:
+        print_panel(
+            title=f"Administrador inicializado en {db_name}",
+            messages=created_admin,
+            style="check arrow",
+        )

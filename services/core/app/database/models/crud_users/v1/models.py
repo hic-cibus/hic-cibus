@@ -7,11 +7,10 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # 🐍 Librería estándar
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from uuid import UUID, uuid7
 
 # 🧩 Terceros
-from pydantic import ConfigDict
 from sqlalchemy import (
     Column,
     DateTime,
@@ -53,16 +52,11 @@ class CrudUsersV1Base(
 
     __abstract__ = True
 
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-        from_attributes=True,
-    )
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 🏷️ Enumeraciones
 # ─────────────────────────────────────────────────────────────────────────────
-class ActionEnum(str, Enum):
+class ActionEnum(StrEnum):
     """Acciones CRUD permitidas sobre un recurso."""
 
     CREATE = "CREATE"
@@ -77,7 +71,7 @@ class ActionEnum(str, Enum):
 class UserRole(CrudUsersV1Base, table=True):
     """Relación N:M entre usuarios y roles asignados."""
 
-    __tablename__ = "user_roles"
+    __tablename__ = "user_roles"  # pyright: ignore[reportAssignmentType]
 
 
     # 🔑 Claves primarias compuestas (PK / FK)
@@ -112,7 +106,7 @@ class UserRole(CrudUsersV1Base, table=True):
 class RolePermission(CrudUsersV1Base, table=True):
     """Relación N:M entre roles y permisos CRUD."""
 
-    __tablename__ = "role_permissions"
+    __tablename__ = "role_permissions"  # pyright: ignore[reportAssignmentType]
 
     # 🔑 Claves primarias compuestas (PK / FK)
     role_id: int = Field(
@@ -150,7 +144,7 @@ class RolePermission(CrudUsersV1Base, table=True):
 class User(CrudUsersV1Base, table=True):
     """Entidad principal de usuarios del sistema."""
 
-    __tablename__ = "users"
+    __tablename__ = "users"  # pyright: ignore[reportAssignmentType]
 
     # 🔑 Clave primaria (UUIDv7)
     id: UUID = Field(
@@ -228,7 +222,7 @@ class User(CrudUsersV1Base, table=True):
 class Role(CrudUsersV1Base, table=True):
     """Catálogo de roles para control de acceso (RBAC)."""
 
-    __tablename__ = "roles"
+    __tablename__ = "roles"  # pyright: ignore[reportAssignmentType]
 
     # 🔑 Clave primaria
     id: int | None = Field(default=None, primary_key=True)
@@ -266,10 +260,10 @@ class Role(CrudUsersV1Base, table=True):
 class Permission(CrudUsersV1Base, table=True):
     """Catálogo de permisos CRUD por recurso."""
 
-    __tablename__ = "permissions"
+    __tablename__ = "permissions"  # pyright: ignore[reportAssignmentType]
 
     # 🔑 Clave primaria
-    id: int = Field(primary_key=True)
+    id: int | None = Field(default=None, primary_key=True)
 
     # 🛡️ Definición del permiso
     resource: str = Field(

@@ -1,1 +1,1 @@
-"""Aplicación principal de Activos Fijos Hospitalarios."""
+"""Aplicación principal de Hic Cibus (API FastAPI)."""
